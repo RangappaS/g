@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>General Awareness Quiz</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+    .quiz-container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    h2 { margin-bottom: 15px; }
+    .options button { display: block; width: 100%; margin: 8px 0; padding: 10px; border: 1px solid #ccc; border-radius: 6px; background: #f9f9f9; cursor: pointer; text-align: left; }
+    .options button.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+    .options button.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+    .solution { margin-top: 10px; font-style: italic; display: none; }
+    .navigation { margin-top: 20px; display: flex; justify-content: space-between; }
+    .navigation button { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; background: #007bff; color: #fff; }
+    .navigation button:disabled { background: #ccc; cursor: not-allowed; }
+    #result { text-align: center; display: none; }
+    #result h2 { color: #333; }
+    #tryAgain { margin-top: 15px; padding: 10px 20px; background: #28a745; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    #langToggle { margin-bottom: 20px; padding: 8px 15px; background: #6c757d; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <button id="langToggle">Switch to Kannada</button>
+    <div id="quiz"></div>
+    <div class="navigation">
+      <button id="prev">Previous</button>
+      <button id="next">Next</button>
+    </div>
+    <div id="result">
+      <h2>Your Score: <span id="score"></span> / 25</h2>
+      <button id="tryAgain">Try Again</button>
+    </div>
+  </div>
+
+  <script>
+    let language = "en";
+
+    const quizData = [
+      {en:{q:"Who among the following is the world renowned exponent of the bamboo flute?",options:["MS Subbulakshmi","Ravi Shankar","Hariprasad Chaurasia","Bismillah Khan"],answer:2,sol:"Pandit Hariprasad Chaurasia is the world-renowned exponent of the bamboo flute."},kn:{q:"ಬೇಂಬೂ ಫ್ಲುಟ್ (ವಂಶಿ) ವಿಶ್ವಪ್ರಸಿದ್ಧ ವಾದಕ ಯಾರು?",options:["ಎಂ.ಎಸ್. ಸುಬ್ಬಲಕ್ಷ್ಮಿ","ರವಿ ಶಂಕರ್","ಹರಿಪ್ರಸಾದ್ ಚೌರಾಸಿಯಾ","ಬಿಸ್ಮಿಲ್ಲಾ ಖಾನ್"],answer:2,sol:"ಪಂಡಿತ ಹರಿಪ್ರಸಾದ್ ಚೌರಾಸಿಯಾ ವಂಶಿಯ ಪ್ರಸಿದ್ಧ ವಾದಕರಾಗಿದ್ದಾರೆ."}},
+      {en:{q:"What is net investment?",options:["Sum of all the investments in a country","Gross investment + depreciation","Gross capital investment - indirect taxes","Gross investment - depreciation"],answer:3,sol:"Net investment = Gross investment - Depreciation."},kn:{q:"ನೆಟ್ ಹೂಡಿಕೆ ಎಂದರೇನು?",options:["ದೇಶದಲ್ಲಿನ ಎಲ್ಲಾ ಹೂಡಿಕೆಗಳ ಮೊತ್ತ","ಒಟ್ಟು ಹೂಡಿಕೆ + ಮೌಲ್ಯಹ್ರಾಸ","ಒಟ್ಟು ಬಂಡವಾಳ ಹೂಡಿಕೆ - ಪರೋಕ್ಷ ತೆರಿಗೆಗಳು","ಒಟ್ಟು ಹೂಡಿಕೆ - ಮೌಲ್ಯಹ್ರಾಸ"],answer:3,sol:"ನೆಟ್ ಹೂಡಿಕೆ = ಒಟ್ಟು ಹೂಡಿಕೆ - ಮೌಲ್ಯಹ್ರಾಸ."}},
+      {en:{q:"India won the ICC Men Cricket World Cup for the first time in which year?",options:["1996","1992","1987","1983"],answer:3,sol:"India won its first World Cup in 1983 under Kapil Dev."},kn:{q:"ಭಾರತ ಮೊದಲ ಬಾರಿಗೆ ಕ್ರಿಕೆಟ್ ವಿಶ್ವಕಪ್ ಯಾವ ವರ್ಷ ಗೆದ್ದಿತು?",options:["1996","1992","1987","1983"],answer:3,sol:"ಕಪಿಲ್ ದೇವ್ ಅವರ ನಾಯಕತ್ವದಲ್ಲಿ 1983ರಲ್ಲಿ ಭಾರತವು ತನ್ನ ಮೊದಲ ವಿಶ್ವಕಪ್ ಗೆದ್ದಿತು."}},
+      {en:{q:"Kathakali, one of the classical dances of India, is predominantly performed in which state?",options:["Assam","Manipur","Uttar Pradesh","Kerala"],answer:3,sol:"Kathakali is the famous dance drama from Kerala."},kn:{q:"ಕಥಕಲಿ, ಭಾರತದ ಶ್ರೇಷ್ಠ ನೃತ್ಯಗಳಲ್ಲಿ ಒಂದಾಗಿದೆ, ಇದು ಮುಖ್ಯವಾಗಿ ಯಾವ ರಾಜ್ಯದಲ್ಲಿ ಪ್ರದರ್ಶಿಸಲಾಗುತ್ತದೆ?",options:["ಅಸ್ಸಾಂ","ಮಣಿಪುರ","ಉತ್ತರ ಪ್ರದೇಶ","ಕೇರಳ"],answer:3,sol:"ಕಥಕಲಿ ಕೇರಳದ ಪ್ರಸಿದ್ಧ ನೃತ್ಯ-ನಾಟಕವಾಗಿದೆ."}},
+      {en:{q:"Identify the oldest iron and steel company of India.",options:["TISCO","Visvesvaraiya Iron & Steel Works","IISCO","Mysore Iron & Steel Works"],answer:0,sol:"TISCO (Tata Iron and Steel Company, founded in 1907) is the oldest."},kn:{q:"ಭಾರತದ ಅತ್ಯಂತ ಹಳೆಯ ಉಕ್ಕಿನ ಕಂಪನಿಯನ್ನು ಗುರುತಿಸಿ.",options:["TISCO","ವಿಶ್ವೇಶ್ವರಯ್ಯ ಐರನ್ & ಸ್ಟೀಲ್ ವರ್ಕ್ಸ್","IISCO","ಮೈಸೂರು ಐರನ್ & ಸ್ಟೀಲ್ ವರ್ಕ್ಸ್"],answer:0,sol:"ಟಾಟಾ ಐರನ್ ಅಂಡ್ ಸ್ಟೀಲ್ ಕಂಪನಿ (1907ರಲ್ಲಿ ಸ್ಥಾಪಿಸಲಾಯಿತು) ಭಾರತದ ಅತ್ಯಂತ ಹಳೆಯದು."}},
+      {en:{q:"The magnificent Kailasa temple at Ellora was built during the reign of which Rashtrakuta king?",options:["Krishna I","Indra III","Govinda III","Amoghavarsha"],answer:0,sol:"Krishna I commissioned the Kailasa temple at Ellora."},kn:{q:"ಎಲ್ಲೋರಾದ ಕೈಲಾಸ ದೇವಾಲಯವನ್ನು ಯಾವ ರಾಷ್ಟ್ರಕೂಟ ರಾಜನು ನಿರ್ಮಿಸಿದನು?",options:["ಕೃಷ್ಣ I","ಇಂದ್ರ III","ಗೋವಿಂದ III","ಅಮೋಘವರ್ಷ"],answer:0,sol:"ಕೃಷ್ಣ I ಎಲ್ಲೋರಾದ ಕೈಲಾಸ ದೇವಾಲಯವನ್ನು ನಿರ್ಮಿಸಿದನು."}},
+      {en:{q:"In which state/UT is the Hemis festival celebrated?",options:["Punjab","Sikkim","Lakshadweep","Ladakh"],answer:3,sol:"Hemis festival is celebrated in Ladakh."},kn:{q:"ಹೆಮಿಸ್ ಹಬ್ಬವನ್ನು ಯಾವ ರಾಜ್ಯ/ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶದಲ್ಲಿ ಆಚರಿಸಲಾಗುತ್ತದೆ?",options:["ಪಂಜಾಬ್","ಸಿಕ್ಕಿಂ","ಲಕ್ಷದ್ವೀಪ","ಲಡಾಖ್"],answer:3,sol:"ಹೆಮಿಸ್ ಹಬ್ಬವನ್ನು ಲಡಾಖ್‌ನಲ್ಲಿ ಆಚರಿಸಲಾಗುತ್ತದೆ."}},
+      {en:{q:"Which is the largest artificial lake of Asia?",options:["Naini Lake","Bhopal Lake","Dal Lake","Chilika Lake"],answer:1,sol:"Bhopal Lake (Upper Lake) is Asia’s largest artificial lake."},kn:{q:"ಏಷ್ಯಾದ ಅತಿ ದೊಡ್ಡ ಕೃತಕ ಸರೋವರ ಯಾವುದು?",options:["ನೈನಿ ಲೇಕ್","ಭೋಪಾಲ್ ಲೇಕ್","ಡಲ್ ಲೇಕ್","ಚಿಲಿಕಾ ಲೇಕ್"],answer:1,sol:"ಭೋಪಾಲ್ ಲೇಕ್ (ಅಪರ್ ಲೇಕ್) ಏಷ್ಯಾದ ಅತಿ ದೊಡ್ಡ ಕೃತಕ ಸರೋವರವಾಗಿದೆ."}},
+      {en:{q:"In 2002, Zakir Hussain became the youngest percussionist to be honoured with which award?",
+options:["Sangeet Natak Akademi Award","Grammy Award","Padma Bhushan","National Heritage Fellowship"],
+answer:2,
+sol:"In 2002, Zakir Hussain was awarded the Padma Bhushan, one of India’s highest civilian honours."},
+kn:{q:"2002ರಲ್ಲಿ, ಜಾಕಿರ್ ಹುಸೇನ್ ಯಾವ ಪ್ರಶಸ್ತಿಯನ್ನು ಪಡೆದನು?",
+options:["ಸಂಗೀತ ನಾಟಕ ಅಕಾಡೆಮಿ ಪ್ರಶಸ್ತಿ","ಗ್ರ್ಯಾಮಿ ಪ್ರಶಸ್ತಿ","ಪದ್ಮಭೂಷಣ","ನ್ಯಾಷನಲ್ ಹೆರಿಟೇಜ್ ಫೆಲೋಶಿಪ್"],
+answer:2,
+sol:"2002ರಲ್ಲಿ ಜಾಕಿರ್ ಹುಸೇನ್ ಅವರಿಗೆ ಭಾರತದ ಉನ್ನತ ನಾಗರಿಕ ಗೌರವಗಳಲ್ಲಿ ಒಂದಾದ ಪದ್ಮಭೂಷಣ ಪ್ರಶಸ್ತಿ ನೀಡಲಾಯಿತು."}},
+{en:{q:"Microbes like Rhizobium, Nitrosomonas and Nitrobacter are used for:",options:["nitrogen cycling","carbon cycling","water cycling","sulphur cycling"],answer:0,sol:"They are vital in the nitrogen cycle."},kn:{q:"ರೈಜೋಬಿಯಂ, ನೈಟ್ರೋಸೊಮೊನಾಸ್ ಮತ್ತು ನೈಟ್ರೋಬ್ಯಾಕ್ಟರ್ ಹೀಗೆಗಿನ ಸೂಕ್ಷ್ಮಜೀವಿಗಳನ್ನು ಯಾವಕ್ಕಾಗಿ ಬಳಸಲಾಗುತ್ತದೆ?",options:["ನೈಟ್ರೋಜನ್ ಚಕ್ರ","ಕಾರ್ಬನ್ ಚಕ್ರ","ನೀರಿನ ಚಕ್ರ","ಸಲ್ಫರ್ ಚಕ್ರ"],answer:0,sol:"ಅವು ನೈಟ್ರೋಜನ್ ಚಕ್ರದಲ್ಲಿ ಮುಖ್ಯವಾಗಿವೆ."}},
+      {en:{q:"With reference to Sepoy Mutiny of 1857, when did the soldiers at Meerut march to Delhi?",options:["10 May","19 April","2 June","29 March"],answer:0,sol:"On 10 May 1857, Meerut sepoys revolted and marched to Delhi."},kn:{q:"1857ರ ಸಿಪಾಯಿ ಬಂಡೆಯ ಸಮಯದಲ್ಲಿ, ಮೀರಟ್‌ನ ಸೈನಿಕರು ದೆಹಲಿಗೆ ಯಾವ ದಿನ ತೆರಳಿದರು?",options:["10 ಮೇ","19 ಏಪ್ರಿಲ್","2 ಜೂನ್","29 ಮಾರ್ಚ್"],answer:0,sol:"1857ರ ಮೇ 10ರಂದು ಮೀರಟ್‌ನ ಸೈನಿಕರು ದೆಹಲಿಗೆ ತೆರಳಿದರು."}},
+      {en:{q:"Who was India’s G20 Sherpa (2022-23)?",options:["Piyush Goyal","Ashwini Vaishnav","Shaktikanta Das","Amitabh Kant"],answer:3,sol:"Amitabh Kant was India’s G20 Sherpa."},kn:{q:"2022-23 ರಲ್ಲಿ ಭಾರತದ G20 ಶೇರ್ಪಾ ಯಾರು?",options:["ಪಿಯೂಷ್ ಗೋಯಲ್","ಅಶ್ವಿನಿ ವೈಷ್ಣವ","ಶಕ್ತಿಕಾಂತ ದಾಸ್","ಅಮಿತಾಭ್ ಕಾಂತ್"],answer:3,sol:"ಅಮಿತಾಭ್ ಕಾಂತ್ ಭಾರತದ G20 ಶೇರ್ಪಾ ಆಗಿದ್ದರು."}},
+      {en:{q:"Purvanchal Himalayas does NOT comprise of:",options:["Naga hills","Pir Panjal range","Manipur hills","Mizo hills"],answer:1,sol:"Pir Panjal range is part of the western Himalayas, not Purvanchal."},kn:{q:"ಪೂರ್ವಾಂಚಲ ಹಿಮಾಲಯದಲ್ಲಿ ಯಾವುದು ಸೇರಿಲ್ಲ?",options:["ನಾಗಾ ಹಿಲ್ಸ್","ಪೀರ್ ಪಂಜಾಲ್ ಶ್ರೇಣಿ","ಮಣಿಪುರ ಹಿಲ್ಸ್","ಮಿಜೋ ಹಿಲ್ಸ್"],answer:1,sol:"ಪೀರ್ ಪಂಜಾಲ್ ಶ್ರೇಣಿ ಪಶ್ಚಿಮ ಹಿಮಾಲಯದ ಭಾಗವಾಗಿದೆ."}},
+      {en:{q:"In which year did India debut in Olympic hockey?",options:["1936","1932","1924","1928"],answer:3,sol:"India played hockey for the first time in the 1928 Amsterdam Olympics."},kn:{q:"ಭಾರತವು ಮೊಟ್ಟಮೊದಲ ಬಾರಿಗೆ ಯಾವ ಒಲಿಂಪಿಕ್ಸ್‌ನಲ್ಲಿ ಹಾಕಿ ಆಡಿತು?",options:["1936","1932","1924","1928"],answer:3,sol:"1928 ರ ಆಮ್ಸ್ಟರ್‌ಡ್ಯಾಮ್ ಒಲಿಂಪಿಕ್ಸ್‌ನಲ್ಲಿ ಭಾರತವು ಮೊದಲ ಬಾರಿಗೆ ಹಾಕಿ ಆಡಿತು."}},
+      {en:{q:"A student compost-making session reflects which Fundamental Duty?",options:["Strive towards excellence","Safeguard public property","Develop scientific temper","Protect natural environment"],answer:3,sol:"It is linked to the duty to protect and improve the natural environment."},kn:{q:"ಒಬ್ಬ ವಿದ್ಯಾರ್ಥಿಯು ಕಾಂಪೋಸ್ಟ್ ತಯಾರಿಸುವ ಕ್ರಿಯೆ ಯಾವ ಮೂಲ ಕರ್ತವ್ಯವನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತದೆ?",options:["ಮೇಲುಗೈ ಸಾಧಿಸಲು ಪ್ರಯತ್ನಿಸು","ಸಾರ್ವಜನಿಕ ಆಸ್ತಿಯನ್ನು ರಕ್ಷಿಸು","ವೈಜ್ಞಾನಿಕ ಮನೋಭಾವವನ್ನು ಬೆಳೆಸು","ನೈಸರ್ಗಿಕ ಪರಿಸರವನ್ನು ರಕ್ಷಿಸು"],answer:3,sol:"ಇದು ನೈಸರ್ಗಿಕ ಪರಿಸರವನ್ನು ರಕ್ಷಿಸುವ ಮತ್ತು ಸುಧಾರಿಸುವ ಕರ್ತವ್ಯದೊಂದಿಗೆ ಸಂಬಂಧಿಸಿದೆ."}},
+      {en:{q:"In August 2022, the Ministry launched which scheme for rehabilitation of beggars?",options:["TWINKLE-75","BEAM-75","SMILE-75","RISE-75"],answer:2,sol:"The SMILE-75 initiative was launched."},kn:{q:"ಆಗಸ್ಟ್ 2022ರಲ್ಲಿ ಭಿಕ್ಷುಕರ ಪುನರ್ವಸತಿ ಯೋಜನೆಯಾಗಿ ಯಾವ ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲಾಯಿತು?",options:["ಟ್ವಿಂಕಲ್-75","ಬೀಮ್-75","ಸ್ಮೈಲ್-75","ರೈಸ್-75"],answer:2,sol:"ಸ್ಮೈಲ್-75 ಯೋಜನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲಾಯಿತು."}},
+      {en:{q:"Which is the National Mission for Financial Inclusion?",options:["Deendayal Antyodaya Yojana","Deen Dayal Upadhyaya Grameen Kaushalya Yojana","Swarnjayanti Gram Swarozgar Yojana","Pradhan Mantri Jan Dhan Yojana"],answer:3,sol:"Pradhan Mantri Jan Dhan Yojana is the flagship mission for financial inclusion."},kn:{q:"ಹಣಕಾಸು ಒಳಗೊಂಡಿಕೆಯ ರಾಷ್ಟ್ರೀಯ ಮಿಷನ್ ಯಾವುದು?",options:["ದೀನದಯಾಳ ಅಂತ್ಯೋದ್ಯಯ ಯೋಜನೆ","ದೀನ್ ದಯಾಳ ಉಪಾಧ್ಯಾಯ ಗ್ರಾಮೀಣ ಕೌಶಲ್ಯ ಯೋಜನೆ","ಸ್ವರ್ಣಜಯಂತಿ ಗ್ರಾಮ ಸ್ವರೋಜ್ಗಾರ ಯೋಜನೆ","ಪ್ರಧಾನ ಮಂತ್ರಿ ಜನ ಧನ್ ಯೋಜನೆ"],answer:3,sol:"ಪ್ರಧಾನ ಮಂತ್ರಿ ಜನ ಧನ್ ಯೋಜನೆ ಹಣಕಾಸು ಒಳಗೊಂಡಿಕೆಯ ಮುಖ್ಯ ಮಿಷನ್ ಆಗಿದೆ."}},
+      {en:{q:"Which of the following plays was NOT written by Harshavardhana?",options:["Vikramorvasiyam","Ratnavali","Nagananda","Priyadarshika"],answer:0,sol:"Vikramorvasiyam was written by Kalidasa, not Harshavardhana."},kn:{q:"ಈ ಕೆಳಗಿನ ಯಾವ ನಾಟಕವನ್ನು ಹರ್ಷವರ್ಧನನು ಬರೆಯಲಿಲ್ಲ?",options:["ವಿಕ್ರಮೋರ್ವಶಿಯಂ","ರತ್ನಾವಳಿ","ನಾಗಾನಂದ","ಪ್ರಿಯದರ್ಶಿಕಾ"],answer:0,sol:"ವಿಕ್ರಮೋರ್ವಶಿಯಂ ನಾಟಕವನ್ನು ಕಾಳಿದಾಸನು ಬರೆದಿದ್ದನು."}},
+      {en:{q:"The organisms without a nucleus are classified into which kingdom?",options:["Fungi","Protista","Monera","Plantae"],answer:2,sol:"Prokaryotic organisms fall under Kingdom Monera."},kn:{q:"ನುಕ್ಲಿಯಸ್ ಇಲ್ಲದ ಜೀವಿಗಳು ಯಾವ ರಾಜ್ಯಕ್ಕೆ ಸೇರಿವೆ?",options:["ಫಂಗಿ","ಪ್ರೊಟಿಸ್ಟಾ","ಮೊನೇರಾ","ಪ್ಲಾಂಟೇ"],answer:2,sol:"ಪ್ರೋಕ್ಯಾರಿಯೋಟಿಕ್ ಜೀವಿಗಳು ಮೊನೇರಾ ರಾಜ್ಯಕ್ಕೆ ಸೇರಿವೆ."}},
+      {en:{q:"Which Article provides for Vice President of India?",options:["61","63","65","62"],answer:1,sol:"Article 63 states: There shall be a Vice President of India."},kn:{q:"ಭಾರತದ ಉಪರಾಷ್ಟ್ರಪತಿಗೆ ಸಂಬಂಧಿಸಿದ ವಿಧಿ ಯಾವುದು?",options:["61","63","65","62"],answer:1,sol:"ವಿಧಿ 63: ಭಾರತದಲ್ಲಿ ಉಪರಾಷ್ಟ್ರಪತಿಯಾಗಿರಬೇಕು ಎಂದು ಹೇಳುತ್ತದೆ."}},
+      {en:{q:"A javelin thrown by an athlete is in ________ motion.",options:["oscillatory","periodic","rectilinear","curvilinear"],answer:3,sol:"The path of a javelin is curvilinear."},kn:{q:"ಒಬ್ಬ ಅಥ್ಲೀಟ್ ಎಸೆದ ಜಾವೆಲಿನ್ ಯಾವ ಚಲನೆಯಲ್ಲಿ ಇರುತ್ತದೆ?",options:["ಆಂದೋಲನ","ಆವೃತ್ತಿ","ರೇಖೀಯ","ವಕ್ರರೇಖೀಯ"],answer:3,sol:"ಜಾವೆಲಿನ್‌ನ ಮಾರ್ಗವು ವಕ್ರರೇಖೀಯವಾಗಿರುತ್ತದೆ."}},
+      {en:{q:"Green Revolution cereal production rose from 72.4 MT (1965-66) to ____ MT (1978-79).",options:["150.8","165.9","131.9","141.2"],answer:2,sol:"It increased to about 131.9 million tonnes."},kn:{q:"ಹಸಿರು ಕ್ರಾಂತಿಯ ಅವಧಿಯಲ್ಲಿ ಧಾನ್ಯ ಉತ್ಪಾದನೆ 72.4 ಮಿಲಿಯನ್ ಟನ್ (1965-66) ರಿಂದ ____ ಮಿಲಿಯನ್ ಟನ್ (1978-79) ಗೆ ಏರಿತು.",options:["150.8","165.9","131.9","141.2"],answer:2,sol:"ಇದು ಸುಮಾರು 131.9 ಮಿಲಿಯನ್ ಟನ್‌ಗಳಿಗೆ ಏರಿಕೆಯಾಯಿತು."}},
+      {en:{q:"Oxidation number of ‘S’ in H₂S₂O₇?",options:["3","7","6","2"],answer:2,sol:"Sulphur in pyrosulphuric acid (H₂S₂O₇) has +6 oxidation state."},kn:{q:"H₂S₂O₇ ಯಲ್ಲಿ ಗಂಧಕದ ಆಕ್ಸಿಡೇಶನ್ ಸಂಖ್ಯೆ ಎಷ್ಟು?",options:["3","7","6","2"],answer:2,sol:"ಪೈರೊಸಲ್ಫ್ಯೂರಿಕ್ ಆಮ್ಲದಲ್ಲಿ ಗಂಧಕದ ಆಕ್ಸಿಡೇಶನ್ ಸಂಖ್ಯೆ +6 ಆಗಿದೆ."}},
+      {en:{q:"Which was the first dedicated satellite built by ISRO for meteorology?",options:["INSAT-3A","Kalpana-1","INSAT-2E","GSAT-2"],answer:1,sol:"Kalpana-1 (2002) was ISRO’s first dedicated meteorological satellite."},kn:{q:"ಹವಾಮಾನ ವಿಜ್ಞಾನಕ್ಕಾಗಿ ISRO ನಿರ್ಮಿಸಿದ ಮೊದಲ ಉಪಗ್ರಹ ಯಾವುದು?",options:["INSAT-3A","ಕಲ್ಪನಾ-1","INSAT-2E","GSAT-2"],answer:1,sol:"ಕಲ್ಪನಾ-1 (2002) ISRO ನಿರ್ಮಿಸಿದ ಮೊದಲ ಹವಾಮಾನ ಉಪಗ್ರಹವಾಗಿದೆ."}}
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const quizEl = document.getElementById("quiz");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const resultEl = document.getElementById("result");
+    const scoreEl = document.getElementById("score");
+    const tryAgainBtn = document.getElementById("tryAgain");
+    const langToggle = document.getElementById("langToggle");
+
+    function loadQuestion() {
+      let qData = quizData[currentQuestion][language];
+      quizEl.innerHTML = `
+        <h2>Q${currentQuestion+1}. ${qData.q}</h2>
+        <div class="options">
+          ${qData.options.map((opt,i)=>`<button onclick="checkAnswer(this,${i})">${opt}</button>`).join("")}
+        </div>
+        <div class="solution" id="solution">${qData.sol}</div>
+      `;
+      prevBtn.disabled = currentQuestion === 0;
+      nextBtn.textContent = currentQuestion === quizData.length-1 ? "Finish" : "Next";
+    }
+
+    function checkAnswer(btn,index){
+      let qData = quizData[currentQuestion][language];
+      let optionBtns = btn.parentNode.querySelectorAll("button");
+      optionBtns.forEach(b=>b.disabled=true);
+      if(index===qData.answer){
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        optionBtns[qData.answer].classList.add("correct");
+      }
+      document.getElementById("solution").style.display="block";
+    }
+
+    nextBtn.addEventListener("click",()=>{
+      if(currentQuestion < quizData.length-1){
+        currentQuestion++;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    prevBtn.addEventListener("click",()=>{
+      if(currentQuestion>0){
+        currentQuestion--;
+        loadQuestion();
+      }
+    });
+
+    function showResult(){
+      quizEl.style.display="none";
+      document.querySelector(".navigation").style.display="none";
+      resultEl.style.display="block";
+      scoreEl.textContent=score;
+    }
+
+    tryAgainBtn.addEventListener("click",()=>{
+      currentQuestion=0;score=0;
+      quizEl.style.display="block";
+      document.querySelector(".navigation").style.display="flex";
+      resultEl.style.display="none";
+      loadQuestion();
+    });
+
+    langToggle.addEventListener("click",()=>{
+      language = language==="en" ? "kn" : "en";
+      langToggle.textContent = language==="en" ? "Switch to Kannada" : "Switch to English";
+      loadQuestion();
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
